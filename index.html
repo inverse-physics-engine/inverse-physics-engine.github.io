@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IPE: Inverse Physics Engine for Video</title>
+<meta name="description" content="IPE recovers dense maps of density, friction and stiffness from a single video, by Bayesian fusion of an appearance prior and a kinematic likelihood.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="IPE: Inverse Physics Engine for Video">
+<meta property="og:description" content="Dense maps of density, friction and stiffness from a single video.">
+<meta property="og:image" content="https://inverse-physics-engine.github.io/assets/img/ipe_overview_poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="assets/fonts/dmsans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/ebgaramond-600.woff2" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:"DM Sans";src:url("assets/fonts/dmsans.woff2") format("woff2");font-weight:100 1000;font-display:block}
+@font-face{font-family:"EB Garamond";src:url("assets/fonts/ebgaramond-600.woff2") format("woff2");font-weight:600;font-display:block}</style>
+<link rel="stylesheet" href="assets/fa.css">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/fig_method.css">
+<link rel="stylesheet" href="assets/base.css">
+<style>.page{max-width:1240px;margin:0 auto;padding:48px 28px 56px}
+.hdr{display:grid;justify-items:center;text-align:center;gap:16px;margin-bottom:36px}
+.hdr .title{font-size:clamp(28px,3.5vw,46px);line-height:1.15}
+.authors{margin:0;font-size:15.5px;font-weight:500;color:var(--fg);line-height:1.7} .authors span{white-space:nowrap} .authors a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:rgba(75,70,64,.45)} .authors a:hover{text-decoration-color:var(--fg)}
+.authors sup,.affs sup,.eq sup{font-size:.68em;margin-left:1px;color:var(--muted)}
+.affs{margin:-8px 0 0;font-size:13.5px;color:var(--muted);display:flex;flex-wrap:wrap;justify-content:center;gap:2px 16px} .affs sup{margin:0 2px 0 0}
+.eq{margin:-12px 0 0;font-size:12.5px;color:var(--muted);display:flex;gap:18px;justify-content:center}
+.hdr .btns{justify-content:center;gap:8px} .hdr .btn{height:32px;padding:0 14px;font-size:13.5px;gap:6px;border-radius:16px} .hdr .btn i{font-size:13px}    .trailer{width:100%;aspect-ratio:1376/768;display:block;background:#000;clip-path:url(#smooth-corners)}
+.cols{margin-top:64px;display:grid;grid-template-columns:300px 1fr;gap:56px;align-items:start}
+.cols nav{position:sticky;top:32px;max-height:calc(100vh - 64px);overflow:auto} .navp{display:grid;gap:22px} .navt{display:none}  .orgs-v{display:grid;gap:8px;padding-left:16px} .inst{font-weight:600;font-size:15px;color:var(--fg)} .inst i{font-size:.72em;margin-left:2px;color:var(--muted)} .inst:hover i{color:var(--fg)}
+.cols main{display:grid;gap:80px;min-width:0} .foot{margin-top:96px;display:flex;justify-content:center;flex-wrap:wrap;gap:12px 44px} .foot .inst{font-size:17px;font-weight:600;color:var(--muted)} .foot .inst i{color:inherit} .foot .inst:hover{color:var(--fg)} .foot .lic{flex-basis:100%;text-align:center;margin:6px 0 0;font-size:12.5px;color:var(--muted)} .foot .lic a{color:inherit;text-decoration:underline;text-underline-offset:2px} .foot .lic a:hover{color:var(--fg)}
+.nl{list-style:none;padding:0 0 0 16px;margin:0;display:grid;gap:8px;font-weight:600;font-size:15px;position:relative} .nl a{color:var(--muted)} .nl a.on,.nl a:hover{color:var(--fg)}
+.nl .dot{position:absolute;left:1px;top:0;width:6px;height:6px;border-radius:50%;background:var(--fg);transition:top .25s ease;pointer-events:none} .nl .sub{padding-left:14px;font-size:13.5px;font-weight:500}
+.pts{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:22px 34px;margin-top:26px} .pts h4{white-space:nowrap} .pts h4{font-weight:700;font-size:16px;margin:0 0 6px;display:flex;align-items:center;gap:10px} .pts p{font-size:15px} .pi{font-size:15px;width:18px;text-align:center;color:var(--muted);flex-shrink:0}
+.grp{margin-top:40px} .grp:first-of-type{margin-top:8px} .grp h3{font-size:20px;font-weight:700;margin:0} .grp .n{font-size:13px;font-weight:600;color:var(--muted);margin-left:6px}
+.gh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px} .glink{font-size:13.5px;font-weight:600;color:var(--muted);white-space:nowrap} .glink:hover{color:var(--fg)} .glink i{font-size:11px;margin-left:3px}
+.grid{display:grid;gap:18px} .g2{grid-template-columns:repeat(2,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+.tile{margin:0;min-width:0} .tile video{width:100%;height:auto;display:block;background:#000;border-radius:14px;box-shadow:0 8px 18px var(--soft);object-fit:contain;max-height:520px}
+.tile figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;font-size:14px;font-weight:600}
+.tile .inps{display:flex;gap:4px;flex-shrink:0} .tile .inps img{height:30px;width:auto;border-radius:4px;display:block}
+.g2 .tile video{aspect-ratio:3/2 !important;object-fit:cover}    .g4 .tile figcaption span{font-size:12.5px} .g4 .tile .inps{display:none}
+.vw{position:relative} .ld{position:absolute;left:50%;top:50%;width:min(30%,160px);height:4px;translate:-50% -50%;border-radius:99px;background:rgba(255,255,255,.32);overflow:hidden;opacity:0;transition:opacity .3s;pointer-events:none}
+.ld i{display:block;height:100%;width:0;border-radius:99px;background:#fff;transition:width .25s ease} .vw.loading .ld{opacity:1}
+.seg{position:relative;display:inline-flex;flex-wrap:wrap;gap:4px;padding:5px;border-radius:999px;background:var(--tint);margin-bottom:14px}
+.seg-pill{position:absolute;top:0;left:0;height:0;border-radius:999px;background:var(--fg);transition:transform .32s cubic-bezier(.3,.7,.2,1),width .32s cubic-bezier(.3,.7,.2,1);pointer-events:none}
+.seg button{font:inherit;font-weight:600;font-size:14px;border:0;background:none;color:var(--muted);padding:7px 16px;border-radius:999px;cursor:pointer} .seg button{position:relative;transition:color .25s ease} .seg button[aria-pressed=true]{color:var(--bg)}
+.mv-panes{display:grid;grid-template-columns:1fr 1fr;gap:16px} .mv-3d{position:relative;aspect-ratio:4/3;border-radius:14px;background:#ece5da;overflow:hidden}
+.mv-3d canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+.mv-load{position:absolute;left:50%;top:50%;width:min(30%,160px);height:4px;translate:-50% -50%;border-radius:99px;background:rgba(75,70,64,.18);overflow:hidden;opacity:0;transition:opacity .3s}
+.mv-load i{display:block;height:100%;width:0;border-radius:99px;background:var(--fg);transition:width .25s} #mvdemo.loading .mv-3d .mv-load,.pw.loading .mv-load{opacity:1} .pw{position:relative} .pw img{transition:opacity .2s} .pw.loading img{opacity:.22}
+body.loaddemo .ld,body.loaddemo .mv-load{opacity:1 !important} body.loaddemo .ld i{width:45% !important} body.loaddemo .mv-load i{width:60% !important}
+.mv-tip{position:absolute;width:118px;padding:4px;border-radius:10px;background:rgba(255,255,255,.92);box-shadow:0 6px 16px var(--soft);pointer-events:none;display:grid;gap:3px}
+.mv-tip img{width:100%;border-radius:7px;display:block} .mv-tip span{font-size:11px;font-weight:600;color:var(--fg);text-align:center} .mv-tip[hidden]{display:none}
+.mv-hint{margin:8px 0 0;font-size:13px;color:var(--muted)} .mv-photo{margin:0}
+.mv-photo img{width:100%;aspect-ratio:4/3;object-fit:contain;background:#ece5da;border-radius:14px;display:block} .mv-cap{font-size:13px;color:var(--muted);margin-top:8px}
+#mvdemo:focus{outline:none} #mvdemo:focus-visible{outline:2px solid var(--fg);outline-offset:6px;border-radius:16px}
+.tile:not(.fpv) video{cursor:zoom-in} .fpvg .tile video{aspect-ratio:1376/768 !important;object-fit:contain;background:#000}
+.fpvg{grid-template-columns:none !important;grid-auto-flow:column;grid-auto-columns:calc((100% - 18px) / 2);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none} .fpvg::-webkit-scrollbar{display:none}
+.hs{position:relative} .hs-b{position:absolute;top:50%;translate:0 -50%;z-index:3;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.92);box-shadow:0 6px 16px var(--soft);color:var(--fg);font-size:15px;cursor:pointer;transition:opacity .2s,background-color .15s} .hs-b:hover{background:#fff} .hs-b.prev{left:-21px} .hs-b.next{right:-21px} .hs-b[disabled]{opacity:0;pointer-events:none}
+.fpvg .tile{scroll-snap-align:start}
+.fgrp{margin-top:22px} .fh{font-size:18px;font-weight:700;margin:0 0 12px} .fh .n{font-size:13px;font-weight:600;color:var(--muted);margin-left:4px} .tile .src{font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap} .tile .src:hover{color:var(--fg)} .tile .src i{font-size:10px;margin-left:2px}
+.lbox{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:4vh 4vw;background:rgba(245,241,234,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);animation:lbin .2s ease}
+.lbox[hidden]{display:none} .lbox figure{margin:0;display:grid;gap:12px;justify-items:center;max-width:min(92vw,1400px)}
+.lbox video{display:block;max-width:min(92vw,1400px);max-height:78vh;width:auto;height:auto;border-radius:16px;background:#000;box-shadow:0 24px 60px rgba(60,50,40,.35)}
+.lbox figcaption{display:flex;align-items:center;gap:14px;font-weight:600;font-size:15px} .lbox .linps{display:flex;gap:6px} .lbox .linps img{height:46px;width:auto;border-radius:5px;display:block}
+.lbx{position:fixed;top:18px;right:22px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.75);color:var(--fg);font-size:18px;cursor:pointer}
+.lbx:hover{background:#fff} @keyframes lbin{from{opacity:0}to{opacity:1}}
+.itip{position:fixed;z-index:60;width:240px;padding:5px;border-radius:12px;background:rgba(255,255,255,.95);box-shadow:0 10px 26px var(--soft);pointer-events:none;display:grid;gap:4px}
+.itip img{width:100%;border-radius:8px;display:block} .itip span{font-size:12px;font-weight:600;color:var(--fg);text-align:center} .itip[hidden]{display:none}
+.inps img,.linps img{cursor:zoom-in}
+section[id]{scroll-margin-top:24px}
+
+:root{--r:12px;--panel:#ece5da}
+.btn{border-radius:var(--r)} .btn.off{background:var(--panel)}
+.seg{border-radius:calc(var(--r) + 8px);background:var(--panel);padding:8px;gap:4px} .seg button,.seg-pill{border-radius:var(--r)} .seg button{padding:3px 14px;line-height:18px;font-size:13.5px}
+.tile video{border-radius:var(--r)} .mv-3d{border-radius:var(--r);background:var(--panel)} .mv-photo img{border-radius:var(--r);background:var(--panel)} .lbox video{border-radius:var(--r)}
+@media(max-width:860px){section[id]{scroll-margin-top:68px}.page{padding:28px 16px 48px}.hdr{margin-bottom:24px}.cols{margin-top:40px}.cols nav{position:fixed;top:10px;left:50%;z-index:45;width:min(300px,calc(100vw - 32px));max-height:calc(100vh - 20px);overflow:auto;border-radius:22px;background:rgba(255,255,255,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 26px var(--soft);opacity:0;pointer-events:none;transform:translate(-50%,-10px);transition:opacity .25s,transform .25s}.cols nav.shown{opacity:1;pointer-events:auto;transform:translate(-50%,0)}.navt{display:flex;width:100%;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:600;font-size:15px;border:0;background:none;color:var(--fg);padding:11px 18px;cursor:pointer}.navt i{font-size:11px;color:var(--muted);transition:rotate .2s} nav.open .navt i{rotate:180deg}.navp{display:none;padding:2px 22px 18px;gap:16px} nav.open .navp{display:grid}.fpvg{grid-auto-columns:86%} .hs-b.prev{left:6px} .hs-b.next{right:6px}.mv-panes{grid-template-columns:1fr}.cols{grid-template-columns:1fr}.pts{grid-template-columns:1fr}.g4{grid-template-columns:repeat(2,1fr)}.g2{grid-template-columns:1fr}}
+.flow{width:100%;height:auto;display:block;margin:4px 0 6px} .flow-v{display:none;max-width:380px;margin:4px auto 8px}
+@media(max-width:640px){.flow-h{display:none}.flow-v{display:block}}
+.rh{font-size:18px;font-weight:700;margin:0} .rn{font-size:14px;margin:4px 0 12px} .fn{font-size:12.5px;margin:10px 0 0}
+.tw{overflow-x:auto} .rt{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.rt th{font-weight:600;color:var(--muted);text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:bottom;line-height:1.35;font-size:12.5px}
+.rt th:first-child,.rt td:first-child{text-align:left} .rt td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--line);color:var(--fg);white-space:nowrap}
+.rt tr.grp td{color:var(--muted);font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding-top:14px;border-bottom:0}
+.rt tr.ours td{background:rgba(232,130,12,.07);font-weight:600} .rt tr.ours td:first-child{border-radius:8px 0 0 8px} .rt tr.ours td:last-child{border-radius:0 8px 8px 0}
+.rt .st{display:inline-block;width:1.1em;text-align:left;margin-left:1px;color:var(--muted);font-weight:700;letter-spacing:-.05em}
+
+.bib{position:relative;background:var(--panel);border-radius:var(--r);padding:16px 18px}
+.bib pre{margin:0;overflow-x:auto;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--fg)}
+.bibc{position:absolute;top:10px;right:10px;width:32px;height:32px;border:0;border-radius:var(--r);background:rgba(255,255,255,.7);color:var(--muted);cursor:pointer;font-size:14px}
+.bibc:hover{background:#fff;color:var(--fg)}
+</style>
+<link rel="stylesheet" href="assets/css/site.css">
+</head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <clipPath id="smooth-corners" clipPathUnits="objectBoundingBox"><polygon points="1.00000,0.91927 0.99996,0.93839 0.99986,0.94628 0.99968,0.95231 0.99943,0.95735 0.99911,0.96175 0.99872,0.96567 0.99825,0.96921 0.99771,0.97245 0.99710,0.97542 0.99640,0.97816 0.99563,0.98068 0.99478,0.98302 0.99385,0.98517 0.99283,0.98716 0.99172,0.98898 0.99052,0.99065 0.98922,0.99218 0.98781,0.99356 0.98628,0.99480 0.98462,0.99590 0.98282,0.99687 0.98084,0.99770 0.97865,0.99841 0.97620,0.99898 0.97338,0.99943 0.97002,0.99975 0.96561,0.99994 0.95494,1.00000 0.04506,1.00000 0.03439,0.99994 0.02998,0.99975 0.02662,0.99943 0.02380,0.99898 0.02135,0.99841 0.01916,0.99770 0.01718,0.99687 0.01538,0.99590 0.01372,0.99480 0.01219,0.99356 0.01078,0.99218 0.00948,0.99065 0.00828,0.98898 0.00717,0.98716 0.00615,0.98517 0.00522,0.98302 0.00437,0.98068 0.00360,0.97816 0.00290,0.97542 0.00229,0.97245 0.00175,0.96921 0.00128,0.96567 0.00089,0.96175 0.00057,0.95735 0.00032,0.95231 0.00014,0.94628 0.00004,0.93839 0.00000,0.91927 0.00000,0.08073 0.00004,0.06161 0.00014,0.05372 0.00032,0.04769 0.00057,0.04265 0.00089,0.03825 0.00128,0.03433 0.00175,0.03079 0.00229,0.02755 0.00290,0.02458 0.00360,0.02184 0.00437,0.01932 0.00522,0.01698 0.00615,0.01483 0.00717,0.01284 0.00828,0.01102 0.00948,0.00935 0.01078,0.00782 0.01219,0.00644 0.01372,0.00520 0.01538,0.00410 0.01718,0.00313 0.01916,0.00230 0.02135,0.00159 0.02380,0.00102 0.02662,0.00057 0.02998,0.00025 0.03439,0.00006 0.04506,0.00000 0.95494,0.00000 0.96561,0.00006 0.97002,0.00025 0.97338,0.00057 0.97620,0.00102 0.97865,0.00159 0.98084,0.00230 0.98282,0.00313 0.98462,0.00410 0.98628,0.00520 0.98781,0.00644 0.98922,0.00782 0.99052,0.00935 0.99172,0.01102 0.99283,0.01284 0.99385,0.01483 0.99478,0.01698 0.99563,0.01932 0.99640,0.02184 0.99710,0.02458 0.99771,0.02755 0.99825,0.03079 0.99872,0.03433 0.99911,0.03825 0.99943,0.04265 0.99968,0.04769 0.99986,0.05372 0.99996,0.06161 1.00000,0.08073"/></clipPath>
+  </defs></svg>
+<div class="page"><header class="hdr"><h1 class="title">IPE: Inverse Physics Engine for Video</h1><p class="authors"><span><a href="https://nuochen1203.github.io/" target="_blank" rel="noopener">Nuo Chen</a><sup>1</sup></span>, <span><a href="https://neutrinoliu.github.io/" target="_blank" rel="noopener">Bangya Liu</a><sup>2</sup></span>, <span><a href="https://jzh15.github.io/" target="_blank" rel="noopener">Jian Zhang</a><sup>1</sup></span>, <span><a href="https://www.guandaoyang.com/" target="_blank" rel="noopener">Guandao Yang</a><sup>3</sup></span>, <span><a href="https://delta-lab-ai.github.io/" target="_blank" rel="noopener">Wuyang Chen</a><sup>4</sup></span>, <span><a href="https://vita-group.space/pi/" target="_blank" rel="noopener">Atlas Wang</a><sup>3</sup></span>, <span><a href="https://geometry.stanford.edu/members/guibas/" target="_blank" rel="noopener">Leonidas Guibas</a><sup>5</sup></span>, <span><a href="https://profiles.stanford.edu/gordon-wetzstein" target="_blank" rel="noopener">Gordon Wetzstein</a><sup>5</sup></span>, <span><a href="https://zhiwenfan.github.io/" target="_blank" rel="noopener">Zhiwen Fan</a><sup>1</sup></span></p><p class="affs"><span><sup>1</sup>PHAI Lab, TAMU</span> <span><sup>2</sup>2077AI</span> <span><sup>3</sup>UT Austin</span> <span><sup>4</sup>SFU</span> <span><sup>5</sup>Stanford</span></p><div class="btns"><a class="btn" href="https://github.com/phai-lab/IPE" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i>GitHub</a><a class="btn" href="https://arxiv.org/abs/2612.06280" target="_blank" rel="noopener"><i class="fa-solid fa-file-lines"></i>arXiv</a><a class="btn" href="https://huggingface.co/nnuochen/IPE" target="_blank" rel="noopener"><i class="fa-solid fa-face-smile"></i>Hugging Face</a></div></header>
+<div class="frame vw"><video class="trailer" id="overview" controls playsinline preload="metadata" poster="assets/img/ipe_overview_poster.jpg" aria-label="Overview video of IPE"><source src="assets/video/ipe_overview.mp4" type="video/mp4"></video><div class="ld" aria-hidden="true"><i></i></div></div>
+<div class="cols"><nav aria-label="Sections"><button class="navt" aria-expanded="false" aria-controls="navp"><span class="navt-l">Task</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button><div class="navp" id="navp">
+<ul class="nl"><li class="dot" aria-hidden="true"></li><li><a href="#task">Task</a></li><li><a href="#intuition">Intuition</a></li><li class="sub"><a href="#prior">Appearance prior</a></li><li class="sub"><a href="#likelihood">Kinematic likelihood</a></li><li><a href="#method">Method</a></li><li><a href="#data">Data</a></li><li class="sub"><a href="#ipe-real">IPE-Real</a></li><li class="sub"><a href="#benchmarks">Benchmarks</a></li><li><a href="#results">Results</a></li></ul>
+<div class="orgs-v"><a class="inst" href="https://phai-lab.github.io/" target="_blank" rel="noopener">PHAI Lab <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div></div></nav><main>
+<section id="task"><p class="kicker">Task</p><h2 class="h2" style="margin:6px 0 10px">Density, friction and stiffness from a single video</h2><p class="muted sl">Can we recover an object's physical properties from a video? Should it come from visual priors? Kinematic cues?</p>
+<div class="taskio">
+        <figure class="tk"><svg class="tk-icon" viewBox="0 0 960 640" role="img" aria-label="A video clip">
+          <rect x="190" y="150" width="580" height="340" rx="30" fill="#1f1f1f"/>
+          <g fill="#F7F3EC"><rect x="226" y="170" width="44" height="26" rx="6"/><rect x="316" y="170" width="44" height="26" rx="6"/><rect x="406" y="170" width="44" height="26" rx="6"/><rect x="496" y="170" width="44" height="26" rx="6"/><rect x="586" y="170" width="44" height="26" rx="6"/><rect x="676" y="170" width="44" height="26" rx="6"/>
+          <rect x="226" y="444" width="44" height="26" rx="6"/><rect x="316" y="444" width="44" height="26" rx="6"/><rect x="406" y="444" width="44" height="26" rx="6"/><rect x="496" y="444" width="44" height="26" rx="6"/><rect x="586" y="444" width="44" height="26" rx="6"/><rect x="676" y="444" width="44" height="26" rx="6"/></g>
+          <rect x="218" y="214" width="524" height="212" rx="10" fill="#2F7FC1"/>
+          <path d="M440 262 L540 320 L440 378 Z" fill="#F2A900" stroke="#F2A900" stroke-width="14" stroke-linejoin="round"/>
+        </svg><figcaption><b>Input video</b>One clip of objects in motion.</figcaption></figure>
+        <svg class="tk-arrow" viewBox="0 0 42 40" aria-hidden="true"><path d="M2 12h18V2l20 18-20 18V28H2z" fill="currentColor"/></svg>
+      <div class="task3">
+        <figure class="tk"><img src="assets/task/d_density.png" width="960" height="640" loading="lazy" alt="Two cubes of the same size on a balance that tips to one side"><figcaption><b>Density &rho;</b>Mass per unit volume. Two objects of the same size can differ in weight.</figcaption></figure>
+        <figure class="tk"><img src="assets/task/d_friction.png" width="960" height="640" loading="lazy" alt="A block sliding down a ramp that is rough on one half and smooth on the other"><figcaption><b>Friction &mu;</b>Resistance to sliding. It sets how soon a moving object stops.</figcaption></figure>
+        <figure class="tk"><img src="assets/task/d_stiffness.png" width="960" height="640" loading="lazy" alt="Two blocks under the same ball, one squashed and one keeping its shape"><figcaption><b>Stiffness E</b>Resistance to deformation. It sets how far an object gives under load.</figcaption></figure>
+      </div>
+      </div>
+</section>
+<section id="intuition"><p class="kicker">Intuition</p><h2 class="h2" style="margin:6px 0 14px">Appearance prior and kinematic likelihood</h2><figure class="epi"><blockquote><p>Perceptions may be compared with hypotheses in science.</p></blockquote><figcaption>R. L. Gregory, &ldquo;Perceptions as hypotheses,&rdquo; 1980</figcaption></figure><p class="muted sl">The clips below show the same tin with two different hidden loads. Appearance alone cannot tell the two densities apart. How the tin moves in a collision can.</p>
+<div class="zz">
+        <div class="zz-m svid"><video class="intuition-clip" muted playsinline loop preload="metadata" poster="assets/img/intuition_tins_poster.jpg" src="assets/video/intuition_tins.mp4"></video></div>
+        <div class="zz-t"><h3 id="prior">Appearance prior</h3><p>The closed tin weighs 24.3 g in one clip and 539.6 g in the other. A single frame cannot tell them apart, so the appearance prior gives both nearly the same broad range of density.</p></div>
+      </div>
+      <div class="zz rev">
+        <div class="zz-m svid"><video class="intuition-clip" muted playsinline loop preload="metadata" poster="assets/img/intuition_tins_motion_poster.jpg" src="assets/video/intuition_tins_motion.mp4"></video></div>
+        <div class="zz-t"><h3 id="likelihood">Kinematic likelihood</h3><p>In both clips the tin slides into the same reference block, and the collision plays out differently for the two loads. The kinematic likelihood reads that difference. The posteriors separate in the right order: the heavier load reads denser.</p></div>
+      </div>
+</section>
+<section id="method"><p class="kicker">Method</p><h2 class="h2" style="margin:6px 0 10px">Bayesian fusion</h2><p class="muted sl">An appearance prior times a kinematic likelihood, in a shared latent space.</p>
+<figure class="panel figbox figanim" id="figanim">
+        <div class="fa-stage ipefig"><svg id="figm" width="759" height="271" viewBox="0 0 759 271" role="img" aria-label="Method figure of the paper"></svg></div>
+        <ol class="fa-steps" aria-label="Steps"><li data-s="1">Input video</li><li data-s="2">Kinematic likelihood</li><li data-s="3">Appearance prior</li><li data-s="4">Per-cell product</li><li data-s="5">Dense property maps</li></ol>
+      </figure>
+</section>
+<section id="data"><p class="kicker">Data</p><h2 class="h2" style="margin:6px 0 10px">Real clips with measured ground truth</h2><p class="muted sl">IPE-Real evaluates IPE on 364 real clips with physically measured ground truth, recorded in three setups so that only the interaction reveals the property. Measurement devices provide the ground truth for all three properties.</p>
+<h3 class="rh" id="ipe-real">IPE-Real, test</h3>
+<div class="dgrid">
+        <figure class="dcard">
+          <div class="dvid"><video class="dloop" muted loop playsinline preload="none" poster="assets/ipereal/real_collision_poster.jpg" data-src="assets/ipereal/real_collision.mp4" aria-label="Collision clip from IPE-Real"></video><span class="qtag dark">Density &rho;</span></div>
+          <div class="dgt"><img class="p-bot" src="assets/ipereal/gt_density_scale.jpg" width="480" height="360" loading="lazy" alt="The closed tin on a digital scale"><span class="dgt-chip"><span class="dgt-v">Digital scale</span></span></div>
+          <p class="dgt-d">Density from the weighed mass and the tin volume</p>
+          <figcaption><b>Collision</b>One tin holding one of eleven weighed masses slides down a ramp into a reference block.</figcaption>
+        </figure>
+        <figure class="dcard">
+          <div class="dvid"><video class="dloop" muted loop playsinline preload="none" poster="assets/ipereal/real_sliding_poster.jpg" data-src="assets/ipereal/real_sliding.mp4" aria-label="Sliding clip from IPE-Real"></video><span class="qtag dark">Friction &mu;</span></div>
+          <div class="dgt"><img class="p-top" src="assets/ipereal/gt_friction_tilt.jpg" width="480" height="360" loading="lazy" alt="A block with a pad on a tilted board next to a digital angle gauge"><span class="dgt-chip"><span class="dgt-v">Digital angle gauge</span></span></div>
+          <p class="dgt-d">Friction from the tilt angle at which sliding starts</p>
+          <figcaption><b>Sliding</b>One wooden block fitted with one of nine hidden bottom pads of measured friction slides to a stop on a board.</figcaption>
+        </figure>
+        <figure class="dcard">
+          <div class="dvid"><video class="dloop" muted loop playsinline preload="none" poster="assets/ipereal/real_squeeze_poster.jpg" data-src="assets/ipereal/real_squeeze.mp4" aria-label="Squeeze clip from IPE-Real"></video><span class="qtag dark">Stiffness E</span></div>
+          <div class="dgt"><img class="p-mid" src="assets/ipereal/gt_stiffness_rig.jpg" width="480" height="360" loading="lazy" alt="A foam block in a compression rig"><span class="dgt-chip"><span class="dgt-v">Compression rig</span></span></div>
+          <p class="dgt-d">Stiffness from a compression test</p>
+          <figcaption><b>Squeeze</b>A gripper compresses five visually distinct foam blocks whose stiffness is measured with compression tests.</figcaption>
+        </figure>
+      </div>
+<h3 class="rh dsec" id="benchmarks">Compared with existing physical-property benchmarks</h3>
+<div class="dtab-wrap tw">
+        <table class="rt dtab">
+          <thead><tr><th scope="col">Dataset</th><th scope="col" class="n">#Samples</th><th scope="col" class="n">#Real</th><th scope="col">Real</th><th scope="col">Meas.</th><th scope="col">Cntf.</th><th scope="col">Pix.</th><th scope="col">Density</th><th scope="col">Friction</th><th scope="col">Stiffness</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Physics 101 <span class="cite">Wu et al. 2016</span></th><td class="n">17.4K</td><td class="n">17.4K</td><td><span class="ck" aria-label="yes">&#10003;</span></td><td><span class="ck" aria-label="yes">&#10003;</span></td><td><span class="no" aria-label="no">&times;</span></td><td><span class="no" aria-label="no">&times;</span></td><td><span class="ck" aria-label="yes">&#10003;</span></td><td><span class="no" aria-label="no">&times;</span></td><td><span class="no" aria-label="no">&times;</span></td></tr>
+            <tr><th scope="row">IDPP <span class="cite">Zhan et al. 2026</span></th><td class="n">36.3K</td><td class="n">0.3K</td><td><span class="ck" aria-label="yes">&#10003;</span></td><td><span class="ck" aria-label="yes">&#10003;</span></td><td><span class="no" aria-label="no">&times;</span></td><td><span class="no" aria-label="no">&times;</span></td><td><span class="no" aria-label="no">&times;</span></td><td><span class="ck" aria-label="yes">&#10003;</span></td><td><span class="no" aria-label="no">&times;</span></td></tr>
+            <tr><th scope="row">GAUGE <span class="cite">Wang et al. 2026</span></th><td class="n">1.6K</td><td class="n">1.6K</td><td><span class="ck" aria-label="yes">&#10003;</span></td><td><span class="ck" aria-label="yes">&#10003;</span></td><td><span class="no" aria-label="no">&times;</span></td><td><span class="no" aria-label="no">&times;</span></td><td><span class="ck" aria-label="yes">&#10003;</span></td><td><span class="ck" aria-label="yes">&#10003;</span></td><td><span class="ck" aria-label="yes">&#10003;</span></td></tr>
+            <tr><th scope="row">ContPhy <span class="cite">Zheng et al. 2024</span></th><td class="n">2.0K</td><td class="n">0</td><td><span class="no" aria-label="no">&times;</span></td><td><span class="no" aria-label="no">&times;</span></td><td><span class="no" aria-label="no">&times;</span></td><td><span class="no" aria-label="no">&times;</span></td><td><span class="ck" aria-label="yes">&#10003;</span></td><td><span class="ck" aria-label="yes">&#10003;</span></td><td><span class="no" aria-label="no">&times;</span></td></tr>
+            <tr><th scope="row">CoPhy <span class="cite">Baradel et al. 2020</span></th><td class="n">286K</td><td class="n">0</td><td><span class="no" aria-label="no">&times;</span></td><td><span class="no" aria-label="no">&times;</span></td><td><span class="ck" aria-label="yes">&#10003;</span></td><td><span class="no" aria-label="no">&times;</span></td><td><span class="no" aria-label="no">&times;</span></td><td><span class="ck" aria-label="yes">&#10003;</span></td><td><span class="no" aria-label="no">&times;</span></td></tr>
+            <tr><th scope="row">ABO-8k <span class="cite">Paul et al. 2026</span></th><td class="n">123K</td><td class="n">0</td><td><span class="no" aria-label="no">&times;</span></td><td><span class="no" aria-label="no">&times;</span></td><td><span class="no" aria-label="no">&times;</span></td><td><span class="ck" aria-label="yes">&#10003;</span></td><td><span class="ck" aria-label="yes">&#10003;</span></td><td><span class="ck" aria-label="yes">&#10003;</span></td><td><span class="ck" aria-label="yes">&#10003;</span></td></tr>
+            <tr class="ours top"><th scope="row"><b>IPE (ours)</b></th><td class="n"><b>860K</b></td><td class="n"><b>837K</b></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="ours"><th scope="row" class="sub">IPE-Sim</th><td class="n">22.8K</td><td class="n">0</td><td><span class="no" aria-label="no">&times;</span></td><td><span class="no" aria-label="no">&times;</span></td><td><span class="ck" aria-label="yes">&#10003;</span></td><td><span class="ck" aria-label="yes">&#10003;</span></td><td><span class="ck" aria-label="yes">&#10003;</span></td><td><span class="ck" aria-label="yes">&#10003;</span></td><td><span class="ck" aria-label="yes">&#10003;</span></td></tr>
+            <tr class="ours"><th scope="row" class="sub">IPE-Static</th><td class="n">837K</td><td class="n">837K</td><td><span class="ck" aria-label="yes">&#10003;</span></td><td><span class="no" aria-label="no">&times;</span></td><td><span class="no" aria-label="no">&times;</span></td><td><span class="ck" aria-label="yes">&#10003;</span></td><td><span class="ck" aria-label="yes">&#10003;</span></td><td><span class="ck" aria-label="yes">&#10003;</span></td><td><span class="ck" aria-label="yes">&#10003;</span></td></tr>
+            <tr class="ours"><th scope="row" class="sub">IPE-Real</th><td class="n">0.4K</td><td class="n">0.4K</td><td><span class="ck" aria-label="yes">&#10003;</span></td><td><span class="ck" aria-label="yes">&#10003;</span></td><td><span class="ck" aria-label="yes">&#10003;</span></td><td><span class="no" aria-label="no">&times;</span></td><td><span class="ck" aria-label="yes">&#10003;</span></td><td><span class="ck" aria-label="yes">&#10003;</span></td><td><span class="ck" aria-label="yes">&#10003;</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+<p class="muted fn">We compare scale in clips or images (#Samples, with #Real real-world), whether labels are measured (Meas.), whether clips differ only in one property (Cntf.), and whether labels are per pixel (Pix.).</p>
+</section>
+<section id="results"><p class="kicker">Results</p><h2 class="h2" style="margin:6px 0 10px">Results in the wild</h2><p class="muted sl">Dense maps on in-the-wild videos. Each tile plays the input and the IPE map. Drag the divider to compare.</p>
+<figure class="showcase" id="hcyc">
+        <div class="hstage" id="hcyc-stage">
+          <span class="qtag q0">Input</span><span class="qtag q1">Density &rho;</span><span class="qtag q2">Friction &mu;</span><span class="qtag q3">Stiffness E</span>
+          <span class="phase" id="hcyc-badge"></span>
+        </div>
+        <div class="herobars">
+          <div class="hb" data-p="density"><span class="nm">Density &rho;</span><span class="lo">100</span><i style="background:var(--cm-density)"></i><span class="hi">4,000</span><span class="u">kg/m&sup3;</span></div>
+          <div class="hb" data-p="friction"><span class="nm">Friction &mu;</span><span class="lo">0.20</span><i style="background:var(--cm-friction)"></i><span class="hi">0.80</span><span class="u">friction coefficient</span></div>
+          <div class="hb" data-p="stiffness"><span class="nm">Stiffness E</span><span class="lo">100 kPa</span><i style="background:var(--cm-stiffness)"></i><span class="hi">100 GPa</span><span class="u" aria-hidden="true">&nbsp;</span></div>
+        </div>
+      </figure>
+<div class="wrows" id="wildrows"></div>
+</section>
+<section id="bibtex"><p class="kicker">Citation</p><h2 class="h2" style="margin:6px 0 10px">BibTeX</h2><div class="bib"><button class="bibc" type="button" aria-label="Copy BibTeX"><i class="fa-solid fa-copy"></i></button><pre id="bibtxt">@misc{chen2026ipeinversephysicsengine,
+      title={IPE: Inverse Physics Engine for Video}, 
+      author={Nuo Chen and Bangya Liu and Jian Zhang and Guandao Yang and Wuyang Chen and Atlas Wang and Leonidas Guibas and Gordon Wetzstein and Zhiwen Fan},
+      year={2026},
+      eprint={2612.06280},
+      archivePrefix={arXiv},
+      primaryClass={cs.CV},
+      url={https://arxiv.org/abs/2612.06280}, 
+}</pre></div>
+<script>(function(){var b=document.querySelector(".bibc"),t=document.getElementById("bibtxt");b.addEventListener("click",function(){var ok=function(){b.innerHTML='<i class="fa-solid fa-check"></i>';setTimeout(function(){b.innerHTML='<i class="fa-solid fa-copy"></i>';},1500);};if(navigator.clipboard){navigator.clipboard.writeText(t.textContent).then(ok,function(){});}});})();</script>
+</section>
+</main></div>
+<footer class="foot"><a class="inst" href="https://phai-lab.github.io/" target="_blank" rel="noopener">PHAI Lab</a><a class="inst" href="https://github.com/phai-lab/IPE" target="_blank" rel="noopener">GitHub</a><p class="lic">&copy; 2026 The IPE Authors &middot; Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, except third-party clips (DAVIS, Pexels, Physics 101, DL3DV), which keep their original licenses. See <a href="https://github.com/inverse-physics-engine/inverse-physics-engine.github.io#sources" target="_blank" rel="noopener">Sources</a>.</p></footer></div>
+<script src="assets/js/anim1.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/wild.js"></script>
+<script src="assets/fig_method/ipe_fig.js"></script>
+<script src="assets/fig_method/fig_method.js"></script>
+<script src="assets/js/figanim.js"></script>
+<script src="assets/js/hero.js"></script>
+<script src="assets/js/wildui.js"></script>
+<script>
+(function () {
+
+  var vs = Array.prototype.slice.call(document.querySelectorAll(".intuition-clip"));
+  var a = vs[0], b = vs[1], started = false;
+  function inView() { return vs.some(function (v) { var r = v.getBoundingClientRect(); return r.bottom > 0 && r.top < window.innerHeight; }); }
+  setInterval(function () {
+    if (!inView()) { vs.forEach(function (v) { if (!v.paused) v.pause(); }); return; }
+    if (!started) {
+      if (a.readyState < 3 || b.readyState < 3) { vs.forEach(function (v) { if (v.preload !== "auto") { v.preload = "auto"; v.load(); } }); return; }
+      a.currentTime = 0; b.currentTime = 0; started = true;
+    }
+    if (a.paused || b.paused) { b.currentTime = a.currentTime; a.play().catch(function () {}); b.play().catch(function () {}); return; }
+    if (a.currentTime < 0.3 && Math.abs(a.currentTime - b.currentTime) > 0.15 && b.currentTime < a.duration - 0.5) { b.currentTime = a.currentTime; }
+  }, 250);
+})();
+</script>
+<script>
+(function () {
+
+  var vs = [].slice.call(document.querySelectorAll("video.dloop"));
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function on(v) { if (!v.getAttribute("src")) v.src = v.dataset.src; if (!reduced) v.play().catch(function () {}); }
+  if (!("IntersectionObserver" in window)) { vs.forEach(on); return; }
+  var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) on(e.target); else e.target.pause(); }); }, { rootMargin: "100px 0px" });
+  vs.forEach(function (v) { io.observe(v); });
+})();
+</script>
+<script>
+
+document.querySelectorAll(".vw").forEach(w => {
+  const v = w.querySelector("video"), bar = w.querySelector(".ld i");
+  const fill = () => { if (v.duration && v.buffered.length) bar.style.width = Math.min(100, v.buffered.end(v.buffered.length - 1) / v.duration * 100) + "%"; };
+  const busy = () => { if (v.readyState < 4) w.classList.add("loading"); fill(); };
+  v.addEventListener("play", busy); v.addEventListener("waiting", busy); v.addEventListener("progress", fill);
+  v.addEventListener("canplaythrough", () => { fill(); w.classList.remove("loading"); });
+});
+
+const nav = document.querySelector(".cols nav"), navt = nav.querySelector(".navt"), navl = nav.querySelector(".navt-l");
+const setOpen = o => { nav.classList.toggle("open", o); navt.setAttribute("aria-expanded", String(o)); };
+navt.addEventListener("click", e => { e.stopPropagation(); setOpen(!nav.classList.contains("open")); });
+nav.querySelectorAll(".navp a[href^='#']").forEach(a => a.addEventListener("click", () => setOpen(false)));
+document.addEventListener("click", e => { if (!nav.contains(e.target)) setOpen(false); });
+addEventListener("keydown", e => { if (e.key === "Escape") setOpen(false); });
+new IntersectionObserver(es => { const away = !es[0].isIntersecting; nav.classList.toggle("shown", away); if (!away) setOpen(false); }).observe(document.querySelector(".hdr"));
+
+const ls = [...document.querySelectorAll(".nl a")], ss = ls.map(a => document.querySelector(a.getAttribute("href")));
+const dot = document.querySelector(".nl .dot");
+function spy() { let k = 0; ss.forEach((s, i) => { if (s.getBoundingClientRect().top < innerHeight * .35) k = i; }); ls.forEach((a, i) => a.classList.toggle("on", i === k)); navl.textContent = ls[k].textContent; const ra = ls[k].getBoundingClientRect(), ru = dot.parentElement.getBoundingClientRect(); dot.style.top = (ra.top - ru.top + ra.height / 2 - 3) + "px"; }
+addEventListener("scroll", spy, { passive: true }); spy();
+</script>
+</body>
+</html>
